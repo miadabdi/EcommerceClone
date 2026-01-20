@@ -1,1 +1,3 @@
-// Database schema exports will be added here
+// Users
+export { users, usersRelations } from './users';
+export type { NewUser, User } from './users';
