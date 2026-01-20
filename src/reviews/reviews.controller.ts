@@ -6,29 +6,29 @@ import {
   Post,
   Query,
   UseGuards,
-} from '@nestjs/common';
+} from "@nestjs/common";
 import {
   ApiBearerAuth,
   ApiOperation,
   ApiParam,
   ApiResponse,
   ApiTags,
-} from '@nestjs/swagger';
-import { AuthService } from '../auth/auth.service';
-import type { CurrentUserPayload } from '../auth/decorators';
-import { CurrentUser } from '../auth/decorators';
-import { SupabaseAuthGuard } from '../auth/guards';
+} from "@nestjs/swagger";
+import { AuthService } from "../auth/auth.service";
+import type { CurrentUserPayload } from "../auth/decorators";
+import { CurrentUser } from "../auth/decorators";
+import { SupabaseAuthGuard } from "../auth/guards";
 import {
   CreateReviewBodyDto,
   CreateReviewParamsDto,
   GetReviewsParamsDto,
   GetReviewsQueryDto,
-} from './dto';
-import { CreateReviewResponseDto, ReviewListResponseDto } from './responses';
-import { ReviewsService } from './reviews.service';
+} from "./dto";
+import { CreateReviewResponseDto, ReviewListResponseDto } from "./responses";
+import { ReviewsService } from "./reviews.service";
 
-@ApiTags('Reviews')
-@Controller('products/:productId/reviews')
+@ApiTags("Reviews")
+@Controller("products/:productId/reviews")
 export class ReviewsController {
   constructor(
     private readonly reviewsService: ReviewsService,
@@ -36,19 +36,19 @@ export class ReviewsController {
   ) {}
 
   @Get()
-  @ApiOperation({ summary: 'Get reviews for a product' })
+  @ApiOperation({ summary: "Get reviews for a product" })
   @ApiParam({
-    name: 'productId',
+    name: "productId",
     type: Number,
-    description: 'Product ID',
+    description: "Product ID",
   })
   @ApiResponse({
     status: 200,
-    description: 'List of reviews for the product',
+    description: "List of reviews for the product",
     type: ReviewListResponseDto,
   })
-  @ApiResponse({ status: 400, description: 'Invalid query parameters' })
-  @ApiResponse({ status: 404, description: 'Product not found' })
+  @ApiResponse({ status: 400, description: "Invalid query parameters" })
+  @ApiResponse({ status: 404, description: "Product not found" })
   async findAll(
     @Param() params: GetReviewsParamsDto,
     @Query() query: GetReviewsQueryDto,
@@ -64,24 +64,24 @@ export class ReviewsController {
   @UseGuards(SupabaseAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({
-    summary: 'Create a review for a product (requires authentication)',
+    summary: "Create a review for a product (requires authentication)",
   })
   @ApiParam({
-    name: 'productId',
+    name: "productId",
     type: Number,
-    description: 'Product ID',
+    description: "Product ID",
   })
   @ApiResponse({
     status: 201,
-    description: 'Review created successfully',
+    description: "Review created successfully",
     type: CreateReviewResponseDto,
   })
   @ApiResponse({
     status: 400,
-    description: 'Invalid input or already reviewed',
+    description: "Invalid input or already reviewed",
   })
-  @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 404, description: 'Product not found' })
+  @ApiResponse({ status: 401, description: "Unauthorized" })
+  @ApiResponse({ status: 404, description: "Product not found" })
   async create(
     @Param() params: CreateReviewParamsDto,
     @Body() body: CreateReviewBodyDto,
