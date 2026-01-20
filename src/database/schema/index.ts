@@ -17,3 +17,7 @@ export type { NewProductVariant, ProductVariant } from "./product-variants";
 // Reviews
 export { reviews, reviewsRelations } from "./reviews";
 export type { NewReview, Review } from "./reviews";
+
+// Carts
+export { carts, cartsRelations } from './carts';
+export type { Cart, NewCart } from './carts';
