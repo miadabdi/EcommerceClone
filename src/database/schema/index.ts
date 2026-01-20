@@ -3,13 +3,17 @@ export { users, usersRelations } from "./users";
 export type { NewUser, User } from "./users";
 
 // Products
-export { products, productsRelations } from './products';
-export type { NewProduct, Product } from './products';
+export { products, productsRelations } from "./products";
+export type { NewProduct, Product } from "./products";
 
 // Product Images
-export { productImages, productImagesRelations } from './product-images';
-export type { NewProductImage, ProductImage } from './product-images';
+export { productImages, productImagesRelations } from "./product-images";
+export type { NewProductImage, ProductImage } from "./product-images";
 
 // Product Variants
-export { productVariants, productVariantsRelations } from './product-variants';
-export type { NewProductVariant, ProductVariant } from './product-variants';
+export { productVariants, productVariantsRelations } from "./product-variants";
+export type { NewProductVariant, ProductVariant } from "./product-variants";
+
+// Reviews
+export { reviews, reviewsRelations } from "./reviews";
+export type { NewReview, Review } from "./reviews";
