@@ -1,5 +1,6 @@
 import { relations } from "drizzle-orm";
 import { pgTable, serial, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
+import { cartItems } from "./cart-items";
 import { users } from "./users";
 
 export const carts = pgTable("carts", {
@@ -14,11 +15,12 @@ export const carts = pgTable("carts", {
     .notNull(),
 });
 
-export const cartsRelations = relations(carts, ({ one }) => ({
+export const cartsRelations = relations(carts, ({ one, many }) => ({
   user: one(users, {
     fields: [carts.userId],
     references: [users.id],
   }),
+  items: many(cartItems),
 }));
 
 export type Cart = typeof carts.$inferSelect;

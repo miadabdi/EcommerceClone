@@ -7,6 +7,7 @@ import {
   serial,
   varchar,
 } from "drizzle-orm/pg-core";
+import { cartItems } from "./cart-items";
 import { products } from "./products";
 
 export const productVariants = pgTable("product_variants", {
@@ -25,11 +26,12 @@ export const productVariants = pgTable("product_variants", {
 
 export const productVariantsRelations = relations(
   productVariants,
-  ({ one }) => ({
+  ({ one, many }) => ({
     product: one(products, {
       fields: [productVariants.productId],
       references: [products.id],
     }),
+    cartItems: many(cartItems),
   }),
 );
 

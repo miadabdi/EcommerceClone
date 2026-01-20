@@ -8,6 +8,9 @@ import {
   timestamp,
   varchar,
 } from "drizzle-orm/pg-core";
+import { productImages } from "./product-images";
+import { productVariants } from "./product-variants";
+import { reviews } from "./reviews";
 
 export const products = pgTable("products", {
   id: serial("id").primaryKey(),
@@ -24,7 +27,9 @@ export const products = pgTable("products", {
 });
 
 export const productsRelations = relations(products, ({ many }) => ({
-  // Relations will be added as we create other tables
+  images: many(productImages),
+  variants: many(productVariants),
+  reviews: many(reviews),
 }));
 
 export type Product = typeof products.$inferSelect;

@@ -1,5 +1,7 @@
 import { relations } from "drizzle-orm";
 import { pgTable, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
+import { carts } from "./carts";
+import { reviews } from "./reviews";
 
 export const users = pgTable("users", {
   id: uuid("id").primaryKey(), // Synced with Supabase Auth user ID
@@ -14,7 +16,8 @@ export const users = pgTable("users", {
 });
 
 export const usersRelations = relations(users, ({ many }) => ({
-  // Relations will be added as we create other tables
+  reviews: many(reviews),
+  carts: many(carts),
 }));
 
 export type User = typeof users.$inferSelect;
