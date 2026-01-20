@@ -1,12 +1,12 @@
-import { Inject, Injectable } from '@nestjs/common';
-import { eq } from 'drizzle-orm';
+import { Inject, Injectable } from "@nestjs/common";
+import { eq } from "drizzle-orm";
 import type {
   DatabaseType,
   TransactionType,
-} from '../database/database.module';
-import { DRIZZLE } from '../database/database.module';
-import * as schema from '../database/schema';
-import { NewUser, users } from '../database/schema';
+} from "../database/database.module";
+import { DRIZZLE } from "../database/database.module";
+import * as schema from "../database/schema";
+import { NewUser, users } from "../database/schema";
 
 export interface SyncUserData {
   id: string;
@@ -58,7 +58,7 @@ export class AuthService {
     const newUser: NewUser = {
       id: userData.id,
       username:
-        userData.username || userData.email?.split('@')[0] || 'Anonymous',
+        userData.username || userData.email?.split("@")[0] || "Anonymous",
       avatarUrl: userData.avatarUrl || null,
     };
 
