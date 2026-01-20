@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import configuration from "./config/configuration";
+import { DatabaseModule } from "./database/database.module";
 import { SupabaseModule } from "./supabase";
 
 @Module({
@@ -11,6 +12,7 @@ import { SupabaseModule } from "./supabase";
       envFilePath: [".env.local", ".env"],
     }),
     SupabaseModule,
+    DatabaseModule,
   ],
   controllers: [],
   providers: [],
