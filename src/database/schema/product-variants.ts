@@ -1,4 +1,4 @@
-import { relations } from "drizzle-orm";
+import { relations } from 'drizzle-orm';
 import {
   char,
   integer,
@@ -6,21 +6,21 @@ import {
   pgTable,
   serial,
   varchar,
-} from "drizzle-orm/pg-core";
-import { cartItems } from "./cart-items";
-import { products } from "./products";
+} from 'drizzle-orm/pg-core';
+import { cartItems } from './cart-items';
+import { products } from './products';
 
-export const productVariants = pgTable("product_variants", {
-  id: serial("id").primaryKey(),
-  productId: integer("product_id")
+export const productVariants = pgTable('product_variants', {
+  id: serial('id').primaryKey(),
+  productId: integer('product_id')
     .notNull()
-    .references(() => products.id, { onDelete: "cascade" }),
-  colorName: varchar("color_name", { length: 50 }).notNull(),
-  colorHex: char("color_hex", { length: 7 }).notNull(), // e.g., #FF0000
-  size: varchar("size", { length: 20 }), // Nullable - not all products have sizes
-  stockQuantity: integer("stock_quantity").default(0).notNull(),
-  priceAdjustment: numeric("price_adjustment", { precision: 10, scale: 2 })
-    .default("0")
+    .references(() => products.id, { onDelete: 'cascade' }),
+  colorName: varchar('color_name', { length: 50 }).notNull(),
+  colorHex: char('color_hex', { length: 7 }).notNull(), // e.g., #FF0000
+  size: varchar('size', { length: 20 }), // Nullable - not all products have sizes
+  stockQuantity: integer('stock_quantity').default(0).notNull(),
+  priceAdjustment: numeric('price_adjustment', { precision: 10, scale: 2 })
+    .default('0')
     .notNull(),
 });
 

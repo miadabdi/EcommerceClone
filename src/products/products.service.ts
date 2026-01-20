@@ -1,21 +1,21 @@
-import { Inject, Injectable, NotFoundException } from "@nestjs/common";
-import { asc, eq, sql } from "drizzle-orm";
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { asc, eq, sql } from 'drizzle-orm';
 import type {
   DatabaseType,
   TransactionType,
-} from "../database/database.module";
-import { DRIZZLE } from "../database/database.module";
+} from '../database/database.module';
+import { DRIZZLE } from '../database/database.module';
 import {
   productImages,
   products,
   ProductVariant,
   productVariants,
-} from "../database/schema";
+} from '../database/schema';
 import {
   ProductDetailResponseDto,
   ProductListItemDto,
   ProductListResponseDto,
-} from "./responses";
+} from './responses';
 
 @Injectable()
 export class ProductsService {

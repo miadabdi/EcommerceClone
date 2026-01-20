@@ -1,4 +1,4 @@
-import { validateEnv } from "./env.validation";
+import { validateEnv } from './env.validation';
 
 export default () => {
   const env = validateEnv(process.env);
@@ -40,4 +40,4 @@ export default () => {
   };
 };
 
-export type AppConfig = ReturnType<typeof import("./configuration").default>;
+export type AppConfig = ReturnType<typeof import('./configuration').default>;

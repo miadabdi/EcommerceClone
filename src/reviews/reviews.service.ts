@@ -3,20 +3,20 @@ import {
   Inject,
   Injectable,
   NotFoundException,
-} from "@nestjs/common";
-import { and, desc, eq, sql } from "drizzle-orm";
+} from '@nestjs/common';
+import { and, desc, eq, sql } from 'drizzle-orm';
 import type {
   DatabaseType,
   TransactionType,
-} from "../database/database.module";
-import { DRIZZLE } from "../database/database.module";
-import { NewReview, products, reviews, users } from "../database/schema";
-import type { CreateReviewBodyDto } from "./dto";
+} from '../database/database.module';
+import { DRIZZLE } from '../database/database.module';
+import { NewReview, products, reviews, users } from '../database/schema';
+import type { CreateReviewBodyDto } from './dto';
 import {
   CreateReviewResponseDto,
   ReviewItemDto,
   ReviewListResponseDto,
-} from "./responses";
+} from './responses';
 
 @Injectable()
 export class ReviewsService {
@@ -131,7 +131,7 @@ export class ReviewsService {
 
     if (existingReview) {
       throw new BadRequestException(
-        "You have already reviewed this product. Please update your existing review instead.",
+        'You have already reviewed this product. Please update your existing review instead.',
       );
     }
 

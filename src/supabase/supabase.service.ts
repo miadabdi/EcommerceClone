@@ -1,6 +1,6 @@
-import { Injectable } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
-import { createClient } from "@supabase/supabase-js";
+import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { createClient } from '@supabase/supabase-js';
 
 type SupabaseClientType = ReturnType<typeof createClient>;
 
@@ -10,14 +10,14 @@ export class SupabaseService {
   private readonly serviceRoleClient: SupabaseClientType;
 
   constructor(private configService: ConfigService) {
-    const supabaseUrl = this.configService.get<string>("supabase.url");
-    const supabaseAnonKey = this.configService.get<string>("supabase.anonKey");
+    const supabaseUrl = this.configService.get<string>('supabase.url');
+    const supabaseAnonKey = this.configService.get<string>('supabase.anonKey');
     const serviceRoleKey = this.configService.get<string>(
-      "supabase.serviceRoleKey",
+      'supabase.serviceRoleKey',
     );
 
     if (!supabaseUrl || !supabaseAnonKey) {
-      throw new Error("Supabase configuration is missing");
+      throw new Error('Supabase configuration is missing');
     }
 
     // Client with anon key - for auth verification

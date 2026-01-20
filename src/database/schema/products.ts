@@ -1,4 +1,4 @@
-import { relations } from "drizzle-orm";
+import { relations } from 'drizzle-orm';
 import {
   numeric,
   pgTable,
@@ -7,21 +7,21 @@ import {
   text,
   timestamp,
   varchar,
-} from "drizzle-orm/pg-core";
-import { productImages } from "./product-images";
-import { productVariants } from "./product-variants";
-import { reviews } from "./reviews";
+} from 'drizzle-orm/pg-core';
+import { productImages } from './product-images';
+import { productVariants } from './product-variants';
+import { reviews } from './reviews';
 
-export const products = pgTable("products", {
-  id: serial("id").primaryKey(),
-  title: varchar("title", { length: 255 }).notNull(),
-  description: text("description"),
-  basePrice: numeric("base_price", { precision: 10, scale: 2 }).notNull(),
-  averageRating: real("average_rating").default(0).notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true })
+export const products = pgTable('products', {
+  id: serial('id').primaryKey(),
+  title: varchar('title', { length: 255 }).notNull(),
+  description: text('description'),
+  basePrice: numeric('base_price', { precision: 10, scale: 2 }).notNull(),
+  averageRating: real('average_rating').default(0).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true })
     .defaultNow()
     .notNull(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
+  updatedAt: timestamp('updated_at', { withTimezone: true })
     .defaultNow()
     .notNull(),
 });

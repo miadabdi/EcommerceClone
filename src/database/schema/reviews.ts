@@ -1,4 +1,4 @@
-import { relations, sql } from "drizzle-orm";
+import { relations, sql } from 'drizzle-orm';
 import {
   check,
   integer,
@@ -8,31 +8,31 @@ import {
   text,
   timestamp,
   uuid,
-} from "drizzle-orm/pg-core";
-import { products } from "./products";
-import { users } from "./users";
+} from 'drizzle-orm/pg-core';
+import { products } from './products';
+import { users } from './users';
 
 export const reviews = pgTable(
-  "reviews",
+  'reviews',
   {
-    id: serial("id").primaryKey(),
-    productId: integer("product_id")
+    id: serial('id').primaryKey(),
+    productId: integer('product_id')
       .notNull()
-      .references(() => products.id, { onDelete: "cascade" }),
-    userId: uuid("user_id")
+      .references(() => products.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
       .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    rating: smallint("rating").notNull(),
-    comment: text("comment"),
-    createdAt: timestamp("created_at", { withTimezone: true })
+      .references(() => users.id, { onDelete: 'cascade' }),
+    rating: smallint('rating').notNull(),
+    comment: text('comment'),
+    createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
       .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true })
+    updatedAt: timestamp('updated_at', { withTimezone: true })
       .defaultNow()
       .notNull(),
   },
   (table) => [
-    check("rating_check", sql`${table.rating} >= 1 AND ${table.rating} <= 5`),
+    check('rating_check', sql`${table.rating} >= 1 AND ${table.rating} <= 5`),
   ],
 );
 

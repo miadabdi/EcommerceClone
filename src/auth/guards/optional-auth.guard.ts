@@ -1,6 +1,6 @@
-import { CanActivate, ExecutionContext, Injectable } from "@nestjs/common";
-import { Request } from "express";
-import { SupabaseService } from "../../supabase";
+import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
+import { Request } from 'express';
+import { SupabaseService } from '../../supabase';
 
 /**
  * OptionalAuthGuard - Allows unauthenticated requests but attaches user if token is present.
@@ -23,13 +23,13 @@ export class OptionalAuthGuard implements CanActivate {
         } = await this.supabaseService.getClient().auth.getUser(token);
 
         if (!error && user) {
-          request["user"] = {
+          request['user'] = {
             id: user.id,
             email: user.email,
             username:
               (user.user_metadata?.username as string | undefined) ||
-              user.email?.split("@")[0] ||
-              "Anonymous",
+              user.email?.split('@')[0] ||
+              'Anonymous',
           };
         }
       } catch {
@@ -41,7 +41,7 @@ export class OptionalAuthGuard implements CanActivate {
   }
 
   private extractTokenFromHeader(request: Request): string | undefined {
-    const [type, token] = request.headers.authorization?.split(" ") ?? [];
-    return type === "Bearer" ? token : undefined;
+    const [type, token] = request.headers.authorization?.split(' ') ?? [];
+    return type === 'Bearer' ? token : undefined;
   }
 }
