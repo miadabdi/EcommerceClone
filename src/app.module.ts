@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
+import { AuthModule } from "./auth";
 import configuration from "./config/configuration";
 import { DatabaseModule } from "./database/database.module";
 import { SupabaseModule } from "./supabase";
@@ -13,6 +14,7 @@ import { SupabaseModule } from "./supabase";
     }),
     SupabaseModule,
     DatabaseModule,
+    AuthModule,
   ],
   controllers: [],
   providers: [],
