@@ -19,5 +19,9 @@ export { reviews, reviewsRelations } from "./reviews";
 export type { NewReview, Review } from "./reviews";
 
 // Carts
-export { carts, cartsRelations } from './carts';
-export type { Cart, NewCart } from './carts';
+export { carts, cartsRelations } from "./carts";
+export type { Cart, NewCart } from "./carts";
+
+// Cart Items
+export { cartItems, cartItemsRelations } from "./cart-items";
+export type { CartItem, NewCartItem } from "./cart-items";
