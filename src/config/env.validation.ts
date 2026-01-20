@@ -59,15 +59,16 @@ export interface EnvConfig {
 
 export function validateEnv(config: Record<string, unknown>): EnvConfig {
   const { error, value } = envSchema.validate(config, {
-    allowUnknown: true,
     abortEarly: false,
-    stripUnknown: false,
-  });
+    stripUnknown: true,
+  }) as { error?: Joi.ValidationError; value: EnvConfig };
 
   if (error) {
-    const errorMessages = error.details.map((d) => d.message).join(', ');
-    throw new Error(`Environment validation failed: ${errorMessages}`);
+    const errorMessages = error.details
+      .map((detail) => `  - ${detail.path.join('.')}: ${detail.message}`)
+      .join('\n');
+    throw new Error(`Environment validation failed:\n${errorMessages}`);
   }
 
-  return value as EnvConfig;
+  return value;
 }

@@ -1,11 +1,11 @@
 import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { ExtractTablesWithRelations } from 'drizzle-orm';
 import {
   drizzle,
   PostgresJsDatabase,
   PostgresJsTransaction,
 } from 'drizzle-orm/postgres-js';
+import { ExtractTablesWithRelations } from 'drizzle-orm/relations';
 import postgres from 'postgres';
 import * as schema from './schema';
 
