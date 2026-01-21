@@ -10,7 +10,7 @@ import type {
   TransactionType,
 } from '../database/database.module';
 import { DRIZZLE } from '../database/database.module';
-import { NewReview, products, reviews, users } from '../database/schema';
+import { NewReview, products, profiles, reviews } from '../database/schema';
 import type { CreateReviewBodyDto } from './dto';
 import {
   CreateReviewResponseDto,
@@ -57,26 +57,26 @@ export class ReviewsService {
       .from(reviews)
       .where(eq(reviews.productId, productId));
 
-    // Get reviews with user data
-    const reviewsWithUsers = await manager
+    // Get reviews with profile data
+    const reviewsWithProfiles = await manager
       .select({
         id: reviews.id,
         productId: reviews.productId,
         rating: reviews.rating,
         comment: reviews.comment,
         createdAt: reviews.createdAt,
-        userId: users.id,
-        username: users.username,
-        avatarUrl: users.avatarUrl,
+        userId: profiles.id,
+        username: profiles.username,
+        avatarUrl: profiles.avatarUrl,
       })
       .from(reviews)
-      .innerJoin(users, eq(reviews.userId, users.id))
+      .innerJoin(profiles, eq(reviews.userId, profiles.id))
       .where(eq(reviews.productId, productId))
       .orderBy(desc(reviews.createdAt))
       .limit(limit)
       .offset(offset);
 
-    const items: ReviewItemDto[] = reviewsWithUsers.map((r) => ({
+    const items: ReviewItemDto[] = reviewsWithProfiles.map((r) => ({
       id: r.id,
       productId: r.productId,
       rating: r.rating,
@@ -148,11 +148,11 @@ export class ReviewsService {
       .values(newReview)
       .returning();
 
-    // Get user data
-    const [user] = await manager
+    // Get profile data
+    const [profile] = await manager
       .select()
-      .from(users)
-      .where(eq(users.id, userId))
+      .from(profiles)
+      .where(eq(profiles.id, userId))
       .limit(1);
 
     return {
@@ -162,9 +162,9 @@ export class ReviewsService {
       comment: created.comment,
       createdAt: created.createdAt,
       user: {
-        id: user.id,
-        username: user.username,
-        avatarUrl: user.avatarUrl,
+        id: profile.id,
+        username: profile.username,
+        avatarUrl: profile.avatarUrl,
       },
     };
   }

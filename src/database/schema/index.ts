@@ -1,6 +1,6 @@
-// Users
-export { users, usersRelations } from './users';
-export type { NewUser, User } from './users';
+// Profiles
+export { profiles, profilesRelations } from './profiles';
+export type { NewProfile, Profile } from './profiles';
 
 // Products
 export { products, productsRelations } from './products';

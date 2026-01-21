@@ -10,7 +10,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import { products } from './products';
-import { users } from './users';
+import { profiles } from './profiles';
 
 export const reviews = pgTable(
   'reviews',
@@ -21,7 +21,7 @@ export const reviews = pgTable(
       .references(() => products.id, { onDelete: 'cascade' }),
     userId: uuid('user_id')
       .notNull()
-      .references(() => users.id, { onDelete: 'cascade' }),
+      .references(() => profiles.id, { onDelete: 'cascade' }),
     rating: smallint('rating').notNull(),
     comment: text('comment'),
     createdAt: timestamp('created_at', { withTimezone: true })
@@ -41,9 +41,9 @@ export const reviewsRelations = relations(reviews, ({ one }) => ({
     fields: [reviews.productId],
     references: [products.id],
   }),
-  user: one(users, {
+  profile: one(profiles, {
     fields: [reviews.userId],
-    references: [users.id],
+    references: [profiles.id],
   }),
 }));
 

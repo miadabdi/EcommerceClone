@@ -6,8 +6,8 @@ import {
   productImages,
   products,
   productVariants,
+  profiles,
   reviews,
-  users,
 } from './schema';
 
 async function seed() {
@@ -30,13 +30,13 @@ async function seed() {
     await db.delete(productVariants);
     await db.delete(productImages);
     await db.delete(products);
-    await db.delete(users);
+    await db.delete(profiles);
     console.log('✅ Existing data cleaned\n');
 
-    // Create mock user
-    console.log('👤 Creating users...');
-    const [user1] = await db
-      .insert(users)
+    // Create mock profiles
+    console.log('👤 Creating profiles...');
+    const [profile1] = await db
+      .insert(profiles)
       .values({
         id: '550e8400-e29b-41d4-a716-446655440001',
         username: 'NullEe_',
@@ -44,8 +44,8 @@ async function seed() {
       })
       .returning();
 
-    const [user2] = await db
-      .insert(users)
+    const [profile2] = await db
+      .insert(profiles)
       .values({
         id: '550e8400-e29b-41d4-a716-446655440002',
         username: 'ShopperJane',
@@ -53,7 +53,9 @@ async function seed() {
       })
       .returning();
 
-    console.log(`✅ Created users: ${user1.username}, ${user2.username}\n`);
+    console.log(
+      `✅ Created profiles: ${profile1.username}, ${profile2.username}\n`,
+    );
 
     // Create Product 1: "A Product With a Long Title"
     console.log('📦 Creating products...');
@@ -180,14 +182,14 @@ async function seed() {
     await db.insert(reviews).values([
       {
         productId: product1.id,
-        userId: user1.id,
+        userId: profile1.id,
         rating: 5,
         comment:
           'Absolutely love this product! The quality exceeded my expectations. Would definitely recommend to anyone looking for a reliable option.',
       },
       {
         productId: product1.id,
-        userId: user2.id,
+        userId: profile2.id,
         rating: 4,
         comment:
           'Great product overall. Shipping was fast and the item was exactly as described. Minor packaging issues but the product itself is excellent.',
@@ -198,7 +200,7 @@ async function seed() {
     await db.insert(reviews).values([
       {
         productId: product2.id,
-        userId: user1.id,
+        userId: profile1.id,
         rating: 5,
         comment:
           'These shoes are incredibly comfortable! Perfect fit and great style. Already ordered another pair in a different color.',
@@ -212,7 +214,7 @@ async function seed() {
     console.log('🎉 Database seeded successfully!');
     console.log('═══════════════════════════════════════');
     console.log('\n📊 Summary:');
-    console.log('   • 2 Users created');
+    console.log('   • 2 Profiles created');
     console.log('   • 2 Products created');
     console.log('   • 5 Product images created');
     console.log('   • 5 Product variants created');
@@ -224,8 +226,8 @@ async function seed() {
     console.log(
       `   • Product 2 ID: ${product2.id} - "$34.00 - Red, SM/MD/LG sizes"`,
     );
-    console.log(`   • User 1: ${user1.username} (ID: ${user1.id})`);
-    console.log(`   • User 2: ${user2.username} (ID: ${user2.id})`);
+    console.log(`   • Profile 1: ${profile1.username} (ID: ${profile1.id})`);
+    console.log(`   • Profile 2: ${profile2.username} (ID: ${profile2.id})`);
     console.log(
       '\n✨ The average_rating trigger will automatically update ratings!\n',
     );

@@ -1,11 +1,13 @@
 import { relations } from 'drizzle-orm';
 import { pgTable, serial, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 import { cartItems } from './cart-items';
-import { users } from './users';
+import { profiles } from './profiles';
 
 export const carts = pgTable('carts', {
   id: serial('id').primaryKey(),
-  userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }), // Nullable for guest carts
+  userId: uuid('user_id').references(() => profiles.id, {
+    onDelete: 'cascade',
+  }), // Nullable for guest carts
   sessionId: varchar('session_id', { length: 255 }), // For guest cart tracking
   createdAt: timestamp('created_at', { withTimezone: true })
     .defaultNow()
@@ -16,9 +18,9 @@ export const carts = pgTable('carts', {
 });
 
 export const cartsRelations = relations(carts, ({ one, many }) => ({
-  user: one(users, {
+  profile: one(profiles, {
     fields: [carts.userId],
-    references: [users.id],
+    references: [profiles.id],
   }),
   items: many(cartItems),
 }));

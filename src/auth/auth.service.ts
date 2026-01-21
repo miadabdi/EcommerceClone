@@ -6,7 +6,7 @@ import type {
 } from '../database/database.module';
 import { DRIZZLE } from '../database/database.module';
 import * as schema from '../database/schema';
-import { NewUser, users } from '../database/schema';
+import { NewProfile, profiles } from '../database/schema';
 
 export interface SyncUserData {
   id: string;
@@ -23,66 +23,69 @@ export class AuthService {
   ) {}
 
   /**
-   * Sync user profile from Supabase Auth to our users table.
-   * Creates a new user if doesn't exist, updates if exists.
+   * Sync user profile from Supabase Auth to our profiles table.
+   * Creates a new profile if doesn't exist, updates if exists.
    * @param userData - User data from Supabase Auth
    * @param tx - Optional transaction to use
    */
   async syncUserProfile(
     userData: SyncUserData,
     tx?: TransactionType,
-  ): Promise<schema.User> {
+  ): Promise<schema.Profile> {
     const manager = tx ?? this.db;
-    const existingUser = await manager
+    const existingProfile = await manager
       .select()
-      .from(users)
-      .where(eq(users.id, userData.id))
+      .from(profiles)
+      .where(eq(profiles.id, userData.id))
       .limit(1);
 
-    if (existingUser.length > 0) {
-      // Update existing user
+    if (existingProfile.length > 0) {
+      // Update existing profile
       const [updated] = await manager
-        .update(users)
+        .update(profiles)
         .set({
-          username: userData.username || existingUser[0].username,
-          avatarUrl: userData.avatarUrl || existingUser[0].avatarUrl,
+          username: userData.username || existingProfile[0].username,
+          avatarUrl: userData.avatarUrl || existingProfile[0].avatarUrl,
           updatedAt: new Date(),
         })
-        .where(eq(users.id, userData.id))
+        .where(eq(profiles.id, userData.id))
         .returning();
 
       return updated;
     }
 
-    // Create new user
-    const newUser: NewUser = {
+    // Create new profile
+    const newProfile: NewProfile = {
       id: userData.id,
       username:
         userData.username || userData.email?.split('@')[0] || 'Anonymous',
       avatarUrl: userData.avatarUrl || null,
     };
 
-    const [created] = await manager.insert(users).values(newUser).returning();
+    const [created] = await manager
+      .insert(profiles)
+      .values(newProfile)
+      .returning();
 
     return created;
   }
 
   /**
-   * Get user by ID
-   * @param userId - The user's ID
+   * Get profile by ID
+   * @param userId - The user's ID (from Supabase auth.users)
    * @param tx - Optional transaction to use
    */
-  async getUserById(
+  async getProfileById(
     userId: string,
     tx?: TransactionType,
-  ): Promise<schema.User | null> {
+  ): Promise<schema.Profile | null> {
     const manager = tx ?? this.db;
-    const [user] = await manager
+    const [profile] = await manager
       .select()
-      .from(users)
-      .where(eq(users.id, userId))
+      .from(profiles)
+      .where(eq(profiles.id, userId))
       .limit(1);
 
-    return user || null;
+    return profile || null;
   }
 }
