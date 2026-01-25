@@ -43,6 +43,13 @@
       "when": 1769367614669,
       "tag": "0005_update_triggers_remove_username",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1769367614670,
+      "tag": "0006_enable_rls_policies",
+      "breakpoints": true
     }
   ]
 }
