@@ -8,23 +8,32 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiHeader,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import { CurrentUser } from './decorators';
 import { SigninDto, SignupDto } from './dto';
 import { SupabaseAuthGuard } from './guards';
 import {
-  AuthResponse,
-  ProfileResponse,
-  SignoutResponse,
-  SignupResponse,
+  AuthResponseDto,
+  ProfileResponseDto,
+  SignoutResponseDto,
+  SignupResponseDto,
 } from './responses';
 
 interface AuthenticatedUser {
   id: string;
   email: string;
-  username: string;
 }
 
+@ApiTags('Authentication')
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
@@ -34,7 +43,22 @@ export class AuthController {
    * POST /auth/signup
    */
   @Post('signup')
-  async signup(@Body() signupDto: SignupDto): Promise<SignupResponse> {
+  @ApiOperation({
+    summary: 'Register a new user',
+    description:
+      'Creates a new user account with Supabase Auth and syncs profile to database',
+  })
+  @ApiBody({ type: SignupDto })
+  @ApiResponse({
+    status: 201,
+    description: 'User registered successfully',
+    type: SignupResponseDto,
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid input or email already registered',
+  })
+  async signup(@Body() signupDto: SignupDto): Promise<SignupResponseDto> {
     return this.authService.signup(signupDto);
   }
 
@@ -44,7 +68,21 @@ export class AuthController {
    */
   @Post('signin')
   @HttpCode(HttpStatus.OK)
-  async signin(@Body() signinDto: SigninDto): Promise<AuthResponse> {
+  @ApiOperation({
+    summary: 'Sign in an existing user',
+    description:
+      'Authenticates user with email and password, returns JWT tokens',
+  })
+  @ApiBody({ type: SigninDto })
+  @ApiResponse({
+    status: 200,
+    description: 'Successfully authenticated',
+    type: AuthResponseDto,
+  })
+  @ApiUnauthorizedResponse({
+    description: 'Invalid email or password',
+  })
+  async signin(@Body() signinDto: SigninDto): Promise<AuthResponseDto> {
     return this.authService.signin(signinDto);
   }
 
@@ -55,9 +93,28 @@ export class AuthController {
   @Post('signout')
   @HttpCode(HttpStatus.OK)
   @UseGuards(SupabaseAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Sign out the current user',
+    description: 'Invalidates the current session. Requires authentication.',
+  })
+  @ApiHeader({
+    name: 'Authorization',
+    description: 'Bearer token',
+    required: true,
+    example: 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Successfully signed out',
+    type: SignoutResponseDto,
+  })
+  @ApiUnauthorizedResponse({
+    description: 'Invalid or missing authentication token',
+  })
   async signout(
     @Headers('authorization') authHeader: string,
-  ): Promise<SignoutResponse> {
+  ): Promise<SignoutResponseDto> {
     const token = authHeader?.replace('Bearer ', '');
     return this.authService.signout(token);
   }
@@ -68,9 +125,23 @@ export class AuthController {
    */
   @Get('me')
   @UseGuards(SupabaseAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Get current user profile',
+    description:
+      'Returns the authenticated user profile. Requires authentication.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'User profile retrieved successfully',
+    type: ProfileResponseDto,
+  })
+  @ApiUnauthorizedResponse({
+    description: 'Invalid or missing authentication token',
+  })
   async getMe(
     @CurrentUser() user: AuthenticatedUser,
-  ): Promise<ProfileResponse> {
+  ): Promise<ProfileResponseDto> {
     return this.authService.getMe(user.id, user.email);
   }
 }

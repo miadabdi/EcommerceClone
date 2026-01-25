@@ -33,10 +33,6 @@ export class SupabaseAuthGuard implements CanActivate {
       request['user'] = {
         id: user.id,
         email: user.email,
-        username:
-          (user.user_metadata?.username as string | undefined) ||
-          user.email?.split('@')[0] ||
-          'Anonymous',
       };
 
       return true;
