@@ -1,7 +1,7 @@
--- Remove username column from profiles table
--- Using email as the unique identifier instead
+-- Update trigger functions to remove username field
+-- This migration updates the existing triggers to no longer handle username
 
--- First, update the trigger function to not use username
+-- Update the handle_new_user trigger function (remove username)
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS TRIGGER
 LANGUAGE plpgsql
@@ -23,14 +23,14 @@ BEGIN
 END;
 $$;
 
--- Update the user update trigger function
+-- Update the handle_user_update trigger function (remove username)
 CREATE OR REPLACE FUNCTION public.handle_user_update()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER SET search_path = public
 AS $$
 BEGIN
-  -- Only update if relevant fields changed
+  -- Only update if avatar_url changed
   IF (OLD.raw_user_meta_data IS DISTINCT FROM NEW.raw_user_meta_data) THEN
     UPDATE public.profiles
     SET
@@ -45,6 +45,3 @@ BEGIN
   RETURN NEW;
 END;
 $$;
-
--- Drop the username column
-ALTER TABLE public.profiles DROP COLUMN IF EXISTS username;
