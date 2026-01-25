@@ -40,40 +40,42 @@ export class ReviewsService {
   ): Promise<ReviewListResponseDto> {
     const manager = tx ?? this.db;
 
-    // Check if product exists
-    const [product] = await manager
-      .select({ id: products.id })
-      .from(products)
-      .where(eq(products.id, productId))
-      .limit(1);
+    // Check if product exists and get count + reviews in parallel
+    const [productResult, countResult, reviewsWithProfiles] = await Promise.all(
+      [
+        manager
+          .select({ id: products.id })
+          .from(products)
+          .where(eq(products.id, productId))
+          .limit(1),
+        manager
+          .select({ count: sql<number>`count(*)::int` })
+          .from(reviews)
+          .where(eq(reviews.productId, productId)),
+        manager
+          .select({
+            id: reviews.id,
+            productId: reviews.productId,
+            rating: reviews.rating,
+            comment: reviews.comment,
+            createdAt: reviews.createdAt,
+            userId: profiles.id,
+            avatarUrl: profiles.avatarUrl,
+          })
+          .from(reviews)
+          .innerJoin(profiles, eq(reviews.userId, profiles.id))
+          .where(eq(reviews.productId, productId))
+          .orderBy(desc(reviews.createdAt))
+          .limit(limit)
+          .offset(offset),
+      ],
+    );
 
-    if (!product) {
+    if (!productResult[0]) {
       throw new NotFoundException(`Product with ID ${productId} not found`);
     }
 
-    // Get total count
-    const [{ count }] = await manager
-      .select({ count: sql<number>`count(*)::int` })
-      .from(reviews)
-      .where(eq(reviews.productId, productId));
-
-    // Get reviews with profile data
-    const reviewsWithProfiles = await manager
-      .select({
-        id: reviews.id,
-        productId: reviews.productId,
-        rating: reviews.rating,
-        comment: reviews.comment,
-        createdAt: reviews.createdAt,
-        userId: profiles.id,
-        avatarUrl: profiles.avatarUrl,
-      })
-      .from(reviews)
-      .innerJoin(profiles, eq(reviews.userId, profiles.id))
-      .where(eq(reviews.productId, productId))
-      .orderBy(desc(reviews.createdAt))
-      .limit(limit)
-      .offset(offset);
+    const count = countResult[0].count;
 
     const items: ReviewItemDto[] = reviewsWithProfiles.map((r) => ({
       id: r.id,
@@ -109,29 +111,36 @@ export class ReviewsService {
     tx?: TransactionType,
   ): Promise<CreateReviewResponseDto> {
     const manager = tx ?? this.db;
-    // Check if product exists
-    const [product] = await manager
-      .select({ id: products.id })
-      .from(products)
-      .where(eq(products.id, productId))
-      .limit(1);
 
-    if (!product) {
+    // Check product exists, existing review, and get profile in parallel
+    const [productResult, existingReviewResult, profileResult] =
+      await Promise.all([
+        manager
+          .select({ id: products.id })
+          .from(products)
+          .where(eq(products.id, productId))
+          .limit(1),
+        manager
+          .select({ id: reviews.id })
+          .from(reviews)
+          .where(
+            and(eq(reviews.productId, productId), eq(reviews.userId, userId)),
+          )
+          .limit(1),
+        manager.select().from(profiles).where(eq(profiles.id, userId)).limit(1),
+      ]);
+
+    if (!productResult[0]) {
       throw new NotFoundException(`Product with ID ${productId} not found`);
     }
 
-    // Check if user already reviewed this product
-    const [existingReview] = await manager
-      .select({ id: reviews.id })
-      .from(reviews)
-      .where(and(eq(reviews.productId, productId), eq(reviews.userId, userId)))
-      .limit(1);
-
-    if (existingReview) {
+    if (existingReviewResult[0]) {
       throw new BadRequestException(
         'You have already reviewed this product. Please update your existing review instead.',
       );
     }
+
+    const profile = profileResult[0];
 
     // Create the review
     const newReview: NewReview = {
@@ -145,13 +154,6 @@ export class ReviewsService {
       .insert(reviews)
       .values(newReview)
       .returning();
-
-    // Get profile data
-    const [profile] = await manager
-      .select()
-      .from(profiles)
-      .where(eq(profiles.id, userId))
-      .limit(1);
 
     return {
       id: created.id,

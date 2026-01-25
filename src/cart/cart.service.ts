@@ -95,7 +95,7 @@ export class CartService {
     const manager = tx ?? this.db;
     const cart = await this.getOrCreateCart(userId, sessionId, tx);
 
-    // Get cart items with variant and product details
+    // Get cart items with variant, product details, and main image in a single query
     const items = await manager
       .select({
         itemId: cartItems.id,
@@ -109,6 +109,13 @@ export class CartService {
         productId: products.id,
         productTitle: products.title,
         basePrice: products.basePrice,
+        mainImage: sql<string | null>`(
+          SELECT ${productImages.imageUrl}
+          FROM ${productImages}
+          WHERE ${productImages.productId} = ${products.id}
+          ORDER BY ${productImages.displayOrder} ASC
+          LIMIT 1
+        )`,
       })
       .from(cartItems)
       .innerJoin(
@@ -117,23 +124,6 @@ export class CartService {
       )
       .innerJoin(products, eq(productVariants.productId, products.id))
       .where(eq(cartItems.cartId, cart.id));
-
-    // Get main images for products
-    const productIds = [...new Set(items.map((i) => i.productId))];
-    const images =
-      productIds.length > 0
-        ? await manager
-            .select()
-            .from(productImages)
-            .where(sql`${productImages.productId} IN ${productIds}`)
-        : [];
-
-    const imageMap = new Map<number, string>();
-    for (const img of images) {
-      if (!imageMap.has(img.productId)) {
-        imageMap.set(img.productId, img.imageUrl);
-      }
-    }
 
     // Build response with computed totals
     let subtotal = 0;
@@ -158,7 +148,7 @@ export class CartService {
           id: item.productId,
           title: item.productTitle,
           basePrice: item.basePrice,
-          mainImage: imageMap.get(item.productId) || null,
+          mainImage: item.mainImage,
         },
         itemTotal: Math.round(itemTotal * 100) / 100,
       };
@@ -188,20 +178,23 @@ export class CartService {
     tx?: TransactionType,
   ): Promise<CartResponseDto> {
     const manager = tx ?? this.db;
-    // Validate variant exists and has stock
-    const [variant] = await manager
-      .select()
-      .from(productVariants)
-      .where(eq(productVariants.id, dto.variantId))
-      .limit(1);
 
+    // Validate variant and get/create cart in parallel
+    const [variantResult, cart] = await Promise.all([
+      manager
+        .select()
+        .from(productVariants)
+        .where(eq(productVariants.id, dto.variantId))
+        .limit(1),
+      this.getOrCreateCart(userId, sessionId, tx),
+    ]);
+
+    const variant = variantResult[0];
     if (!variant) {
       throw new NotFoundException(
         `Product variant with ID ${dto.variantId} not found`,
       );
     }
-
-    const cart = await this.getOrCreateCart(userId, sessionId, tx);
 
     // Check if item already exists in cart
     const [existingItem] = await manager
@@ -273,34 +266,34 @@ export class CartService {
     const manager = tx ?? this.db;
     const cart = await this.getOrCreateCart(userId, sessionId, tx);
 
-    // Find the cart item
-    const [item] = await manager
-      .select()
+    // Find the cart item with variant data using JOIN
+    const [itemWithVariant] = await manager
+      .select({
+        itemId: cartItems.id,
+        cartId: cartItems.cartId,
+        productVariantId: cartItems.productVariantId,
+        quantity: cartItems.quantity,
+        variantId: productVariants.id,
+        stockQuantity: productVariants.stockQuantity,
+      })
       .from(cartItems)
+      .innerJoin(
+        productVariants,
+        eq(cartItems.productVariantId, productVariants.id),
+      )
       .where(and(eq(cartItems.id, itemId), eq(cartItems.cartId, cart.id)))
       .limit(1);
 
-    if (!item) {
+    if (!itemWithVariant) {
       throw new NotFoundException(`Cart item with ID ${itemId} not found`);
     }
 
-    // Get variant for stock check
-    const [variant] = await manager
-      .select()
-      .from(productVariants)
-      .where(eq(productVariants.id, item.productVariantId))
-      .limit(1);
-
-    if (!variant) {
-      throw new NotFoundException('Product variant no longer exists');
-    }
-
     // Validate stock
-    if (dto.quantity > variant.stockQuantity) {
+    if (dto.quantity > itemWithVariant.stockQuantity) {
       throw new BadRequestException({
         error: 'Insufficient stock',
-        message: `Only ${variant.stockQuantity} items available in stock`,
-        available: variant.stockQuantity,
+        message: `Only ${itemWithVariant.stockQuantity} items available in stock`,
+        available: itemWithVariant.stockQuantity,
         requested: dto.quantity,
       });
     }

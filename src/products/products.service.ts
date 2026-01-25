@@ -37,54 +37,48 @@ export class ProductsService {
   ): Promise<ProductListResponseDto> {
     const manager = tx ?? this.db;
 
-    // Get total count
-    const [{ count }] = await manager
-      .select({ count: sql<number>`count(*)::int` })
-      .from(products);
-
-    // Get products with their main image (lowest display_order)
-    const productsList = await manager
-      .select({
-        id: products.id,
-        title: products.title,
-        basePrice: products.basePrice,
-        averageRating: products.averageRating,
+    // Subquery to get the first image (by display_order) for each product using DISTINCT ON
+    const mainImageSubquery = manager
+      .selectDistinctOn([productImages.productId], {
+        productId: productImages.productId,
+        imageUrl: productImages.imageUrl,
       })
-      .from(products)
-      .orderBy(asc(products.createdAt))
-      .limit(limit)
-      .offset(offset);
+      .from(productImages)
+      .orderBy(productImages.productId, asc(productImages.displayOrder))
+      .as('main_image');
 
-    // Get main images for all products
-    const productIds = productsList.map((p) => p.id);
-    const images =
-      productIds.length > 0
-        ? await manager
-            .select()
-            .from(productImages)
-            .where(sql`${productImages.productId} IN ${productIds}`)
-            .orderBy(asc(productImages.displayOrder))
-        : [];
-
-    // Map main image to each product
-    const imageMap = new Map<number, string>();
-    for (const img of images) {
-      if (!imageMap.has(img.productId)) {
-        imageMap.set(img.productId, img.imageUrl);
-      }
-    }
+    // Get products with their main image using LEFT JOIN and count in parallel
+    const [countResult, productsList] = await Promise.all([
+      manager.select({ count: sql<number>`count(*)::int` }).from(products),
+      manager
+        .select({
+          id: products.id,
+          title: products.title,
+          basePrice: products.basePrice,
+          averageRating: products.averageRating,
+          mainImage: mainImageSubquery.imageUrl,
+        })
+        .from(products)
+        .leftJoin(
+          mainImageSubquery,
+          eq(mainImageSubquery.productId, products.id),
+        )
+        .orderBy(asc(products.createdAt))
+        .limit(limit)
+        .offset(offset),
+    ]);
 
     const items: ProductListItemDto[] = productsList.map((p) => ({
       id: p.id,
       title: p.title,
       basePrice: p.basePrice,
       averageRating: p.averageRating,
-      mainImage: imageMap.get(p.id) || null,
+      mainImage: p.mainImage,
     }));
 
     return {
       items,
-      total: count,
+      total: countResult[0].count,
       limit,
       offset,
     };
@@ -100,29 +94,25 @@ export class ProductsService {
     tx?: TransactionType,
   ): Promise<ProductDetailResponseDto> {
     const manager = tx ?? this.db;
-    // Get product
-    const [product] = await manager
-      .select()
-      .from(products)
-      .where(eq(products.id, id))
-      .limit(1);
 
+    // Fetch product, images, and variants in parallel
+    const [productResult, images, variants] = await Promise.all([
+      manager.select().from(products).where(eq(products.id, id)).limit(1),
+      manager
+        .select()
+        .from(productImages)
+        .where(eq(productImages.productId, id))
+        .orderBy(asc(productImages.displayOrder)),
+      manager
+        .select()
+        .from(productVariants)
+        .where(eq(productVariants.productId, id)),
+    ]);
+
+    const product = productResult[0];
     if (!product) {
       throw new NotFoundException(`Product with ID ${id} not found`);
     }
-
-    // Get all images
-    const images = await manager
-      .select()
-      .from(productImages)
-      .where(eq(productImages.productId, id))
-      .orderBy(asc(productImages.displayOrder));
-
-    // Get all variants
-    const variants = await manager
-      .select()
-      .from(productVariants)
-      .where(eq(productVariants.productId, id));
 
     // Extract unique colors and sizes
     const colorMap = new Map<string, string>();
