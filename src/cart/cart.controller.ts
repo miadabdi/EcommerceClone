@@ -95,7 +95,6 @@ export class CartController {
       await this.authService.syncUserProfile({
         id: user.id,
         email: user.email,
-        username: user.username,
       });
     }
 
@@ -191,7 +190,6 @@ export class CartController {
     await this.authService.syncUserProfile({
       id: user.id,
       email: user.email,
-      username: user.username,
     });
 
     const sessionId = req.session.cartSessionId;

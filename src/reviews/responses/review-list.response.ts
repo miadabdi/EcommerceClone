@@ -7,9 +7,6 @@ export class ReviewUserDto {
   @ApiProperty({ description: 'User ID', example: 'uuid-string' })
   id: string;
 
-  @ApiProperty({ description: 'Username', example: 'johndoe' })
-  username: string;
-
   @ApiPropertyOptional({
     description: 'User avatar URL',
     example: 'https://example.com/avatar.jpg',

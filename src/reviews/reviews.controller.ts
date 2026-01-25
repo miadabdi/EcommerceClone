@@ -91,7 +91,6 @@ export class ReviewsController {
     await this.authService.syncUserProfile({
       id: user.id,
       email: user.email,
-      username: user.username,
     });
 
     return this.reviewsService.create(params.productId, user.id, body);

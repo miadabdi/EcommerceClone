@@ -39,7 +39,6 @@ async function seed() {
       .insert(profiles)
       .values({
         id: '550e8400-e29b-41d4-a716-446655440001',
-        username: 'NullEe_',
         avatarUrl: 'https://api.dicebear.com/7.x/avataaars/svg?seed=NullEe',
       })
       .returning();
@@ -48,14 +47,11 @@ async function seed() {
       .insert(profiles)
       .values({
         id: '550e8400-e29b-41d4-a716-446655440002',
-        username: 'ShopperJane',
         avatarUrl: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Jane',
       })
       .returning();
 
-    console.log(
-      `✅ Created profiles: ${profile1.username}, ${profile2.username}\n`,
-    );
+    console.log(`✅ Created profiles: ${profile1.id}, ${profile2.id}\n`);
 
     // Create Product 1: "A Product With a Long Title"
     console.log('📦 Creating products...');
@@ -226,8 +222,8 @@ async function seed() {
     console.log(
       `   • Product 2 ID: ${product2.id} - "$34.00 - Red, SM/MD/LG sizes"`,
     );
-    console.log(`   • Profile 1: ${profile1.username} (ID: ${profile1.id})`);
-    console.log(`   • Profile 2: ${profile2.username} (ID: ${profile2.id})`);
+    console.log(`   • Profile 1: ID ${profile1.id}`);
+    console.log(`   • Profile 2: ID ${profile2.id}`);
     console.log(
       '\n✨ The average_rating trigger will automatically update ratings!\n',
     );

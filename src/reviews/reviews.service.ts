@@ -66,7 +66,6 @@ export class ReviewsService {
         comment: reviews.comment,
         createdAt: reviews.createdAt,
         userId: profiles.id,
-        username: profiles.username,
         avatarUrl: profiles.avatarUrl,
       })
       .from(reviews)
@@ -84,7 +83,6 @@ export class ReviewsService {
       createdAt: r.createdAt,
       user: {
         id: r.userId,
-        username: r.username,
         avatarUrl: r.avatarUrl,
       },
     }));
@@ -163,7 +161,6 @@ export class ReviewsService {
       createdAt: created.createdAt,
       user: {
         id: profile.id,
-        username: profile.username,
         avatarUrl: profile.avatarUrl,
       },
     };
