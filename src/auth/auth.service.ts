@@ -24,7 +24,6 @@ import {
 export interface SyncUserData {
   id: string;
   email?: string;
-  username?: string;
   avatarUrl?: string;
 }
 
@@ -58,7 +57,6 @@ export class AuthService {
       const [updated] = await manager
         .update(profiles)
         .set({
-          username: userData.username || existingProfile[0].username,
           avatarUrl: userData.avatarUrl || existingProfile[0].avatarUrl,
           updatedAt: new Date(),
         })
@@ -71,8 +69,6 @@ export class AuthService {
     // Create new profile
     const newProfile: NewProfile = {
       id: userData.id,
-      username:
-        userData.username || userData.email?.split('@')[0] || 'Anonymous',
       avatarUrl: userData.avatarUrl || null,
     };
 
@@ -108,16 +104,11 @@ export class AuthService {
    * @param signupDto - The signup data
    */
   async signup(signupDto: SignupDto): Promise<SignupResponse> {
-    const { email, password, username } = signupDto;
+    const { email, password } = signupDto;
 
     const { data, error } = await this.supabaseService.getClient().auth.signUp({
       email,
       password,
-      options: {
-        data: {
-          username: username || email.split('@')[0],
-        },
-      },
     });
 
     if (error) {
@@ -139,7 +130,6 @@ export class AuthService {
       user: {
         id: data.user.id,
         email: data.user.email!,
-        username: profile?.username || username || email.split('@')[0],
         avatarUrl: profile?.avatarUrl || null,
         createdAt: profile?.createdAt || new Date(),
       },
@@ -179,10 +169,6 @@ export class AuthService {
       user: {
         id: data.user.id,
         email: data.user.email!,
-        username:
-          profile?.username ||
-          (data.user.user_metadata?.username as string) ||
-          email.split('@')[0],
         avatarUrl: profile?.avatarUrl || null,
         createdAt: profile?.createdAt || new Date(),
       },
@@ -228,7 +214,6 @@ export class AuthService {
     return {
       id: profile.id,
       email,
-      username: profile.username,
       avatarUrl: profile.avatarUrl,
       createdAt: profile.createdAt,
       updatedAt: profile.updatedAt,
